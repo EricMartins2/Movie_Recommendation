@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frame24 — Curadoria Inteligente de Filmes</title>
+  <script src="assets/lucide_latest_2eebd0ebe8c2.js"></script>
+  <script src="assets/resource_3fa48481346f.js"></script>
+  <link href="assets/css2_a7b22b336fe1.css" id="all-fonts-link-font-bricolage" rel="stylesheet" />
+  <style>
+    @import url("assets/css2_19fd9cc6b396.css");
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050505;
+    }
+
+    .font-bricolage {
+      font-family: 'Bricolage Grotesque', sans-serif !important;
+    }
+
+    /* Custom glow for featured/electric cards */
+    .electric-card {
+      box-shadow: 0 0 30px rgba(249, 115, 22, 0.25), inset 0 0 20px rgba(249, 115, 22, 0.08);
+    }
+
+    /* Starry background effect */
+    .stars {
+      background-image:
+        radial-gradient(1px 1px at 20px 30px, #fff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 50px 160px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 90px 40px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 130px 80px, #ffffff, rgba(0,0,0,0));
+      background-size: 200px 200px;
+      opacity: 0.2;
+    }
+
+    /* Subtle grid background */
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, #ffffff05 1px, transparent 1px),
+        linear-gradient(to bottom, #ffffff05 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    @keyframes fadeInUpBlur {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+        filter: blur(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    .animate-entry {
+      animation: fadeInUpBlur 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .delay-75 { animation-delay: 75ms; }
+    .delay-150 { animation-delay: 150ms; }
+    .delay-200 { animation-delay: 200ms; }
+    .delay-300 { animation-delay: 300ms; }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden selection:bg-orange-500/30 text-white bg-[#050505] relative flex flex-col">
+
+  <!-- Background Gradients (Luminous) -->
+  <div class="fixed inset-0 z-0 pointer-events-none">
+    <div class="stars absolute inset-0"></div>
+    <div class="grid-bg absolute inset-0 opacity-60"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-orange-900/15 blur-[120px] rounded-full"></div>
+    <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-orange-950/20 blur-[100px] rounded-full"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <nav class="sticky top-0 z-50 bg-[#050505]/80 backdrop-blur-md border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="relative flex items-center justify-center w-8 h-8">
+          <i data-lucide="asterisk" class="text-white w-8 h-8 absolute rotate-45 transition-transform duration-500 group-hover:rotate-90"></i>
+          <i data-lucide="asterisk" class="w-8 h-8 absolute text-orange-500"></i>
+        </div>
+        <span class="text-xl text-white font-bricolage tracking-tight">Frame24</span>
+      </a>
+
+      <!-- API Status & Endpoint Pill -->
+      <div class="flex items-center gap-3">
+        <div id="api-status-badge" class="text-[11px] uppercase text-neutral-400 border border-white/10 px-3 py-1 rounded-full bg-white/5 flex items-center gap-2">
+          <span class="relative flex h-2 w-2">
+            <span id="api-status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+            <span id="api-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+          </span>
+          <span id="api-status-text">Verificando API...</span>
+        </div>
+
+        <button
+          id="toggle-settings-btn"
+          type="button"
+          title="Configurar URL da API"
+          class="p-2 rounded-full border border-white/10 bg-white/5 text-neutral-400 hover:text-white hover:border-white/20 transition-colors"
+        >
+          <i data-lucide="settings-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible API URL Bar -->
+    <div id="settings-panel" class="hidden border-t border-white/5 bg-[#0A0A0A]/90">
+      <div class="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <span class="text-xs text-neutral-400">Endpoint da API FastAPI:</span>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input
+            id="api-url-input"
+            type="url"
+            value="http://localhost:8000"
+            class="w-full sm:w-72 bg-[#050505] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500/60"
+            placeholder="http://localhost:8000"
+          />
+          <button
+            id="save-api-url-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white transition-colors"
+          >
+            Aplicar
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 pt-14 pb-24">
+
+    <!-- Centralized Hero + Recommendation Form -->
+    <section class="max-w-3xl mx-auto text-center flex flex-col items-center">
+      <!-- Tag -->
+      <div class="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 backdrop-blur-sm text-xs text-neutral-300 animate-entry delay-75">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-orange-400"></i>
+        <span>Curadoria Cinematográfica com IA • Agno + OMDb</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl leading-[1.08] text-white mb-5 font-bricolage font-light tracking-tight animate-entry delay-150">
+        Descubra seu próximo
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-orange-200 to-orange-400">
+          filme favorito
+        </span>
+      </h1>
+
+      <!-- Subhead -->
+      <p class="text-base sm:text-lg text-neutral-400 max-w-2xl mb-10 leading-relaxed animate-entry delay-200">
+        Descreva o clima, gêneros, diretores ou filmes que você ama. Nosso agente pesquisa e seleciona recomendações personalizadas em segundos.
+      </p>
+
+      <!-- Centralized Input Card -->
+      <form id="recommendation-form" class="w-full animate-entry delay-300" novalidate>
+        <div class="relative rounded-[28px] p-[1.5px] electric-card bg-gradient-to-b from-yellow-300/60 via-orange-500/70 to-white/10">
+          <div class="bg-[#0A0A0A] rounded-[26.5px] p-4 sm:p-5 flex flex-col gap-4">
+            <div class="flex items-start gap-3">
+              <div class="mt-1 p-2 rounded-xl bg-orange-500/10 border border-orange-500/20 text-orange-400 hidden sm:flex">
+                <i data-lucide="film" class="w-5 h-5"></i>
+              </div>
+              <textarea
+                id="preferences-input"
+                name="preferences"
+                rows="3"
+                minlength="10"
+                maxlength="500"
+                required
+                placeholder="Ex: Quero filmes de ficção científica reflexivos como Interestelar e A Chegada, com ótima trilha sonora e nota alta no IMDb..."
+                class="w-full bg-transparent border-none text-base text-white placeholder:text-neutral-600 focus:outline-none resize-none leading-relaxed text-left"
+              ></textarea>
+            </div>
+
+            <!-- Footer inside input card: char counter + submit button -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-white/5">
+              <div class="flex items-center gap-2 text-xs text-neutral-500 w-full sm:w-auto justify-between sm:justify-start">
+                <span id="char-hint">Mínimo de 10 caracteres</span>
+                <span id="char-counter" class="font-mono text-neutral-400">0 / 500</span>
+              </div>
+
+              <button
+                id="submit-btn"
+                type="submit"
+                class="w-full sm:w-auto group relative flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-t from-yellow-200 via-orange-400 to-orange-500 px-8 py-3 text-sm sm:text-base font-medium text-[#2c1306] shadow-[0_0_40px_-5px_rgba(249,115,22,0.6)] ring-1 ring-inset ring-white/40 transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_60px_-5px_rgba(249,115,22,0.85)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              >
+                <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
+                <span id="submit-btn-text">Recomendar Filmes</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Quick Prompt Suggestions -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2 animate-entry delay-300">
+        <span class="text-xs text-neutral-500 mr-1">Sugestões:</span>
+        <button type="button" class="prompt-chip text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-orange-500/40 hover:bg-orange-500/10 transition-colors">
+          Ficção científica como Interestelar e A Chegada
+        </button>
+        <button type="button" class="prompt-chip text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-orange-500/40 hover:bg-orange-500/10 transition-colors">
+          Thrillers psicológicos sul-coreanos intensos
+        </button>
+        <button type="button" class="prompt-chip text-xs px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-orange-500/40 hover:bg-orange-500/10 transition-colors">
+          Animações premiadas emocionantes para assistir à noite
+        </button>
+      </div>
+    </section>
+
+    <!-- Feedback / Error Banner -->
+    <section id="error-banner" class="hidden max-w-3xl mx-auto mt-10">
+      <div class="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 flex items-start gap-3 text-sm text-red-200">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+        <div class="flex-1">
+          <div class="font-medium text-white mb-0.5">Não foi possível gerar recomendações</div>
+          <p id="error-message" class="text-xs text-red-200/80 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Skeletons -->
+    <section id="loading-section" class="hidden mt-16">
+      <div class="flex items-center justify-center gap-3 mb-8 text-sm text-neutral-300">
+        <span class="relative flex h-3 w-3">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
+        </span>
+        <span>O agente Frame24 está pesquisando e curando os melhores títulos para você...</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="rounded-3xl bg-[#0A0A0A] border border-white/10 p-6 h-96 animate-pulse flex flex-col justify-between">
+          <div class="h-44 rounded-2xl bg-white/5"></div>
+          <div class="space-y-3">
+            <div class="h-5 w-3/4 rounded bg-white/10"></div>
+            <div class="h-3 w-1/2 rounded bg-white/5"></div>
+            <div class="h-12 w-full rounded bg-white/5"></div>
+          </div>
+        </div>
+        <div class="rounded-3xl bg-[#0A0A0A] border border-white/10 p-6 h-96 animate-pulse flex flex-col justify-between">
+          <div class="h-44 rounded-2xl bg-white/5"></div>
+          <div class="space-y-3">
+            <div class="h-5 w-2/3 rounded bg-white/10"></div>
+            <div class="h-3 w-1/3 rounded bg-white/5"></div>
+            <div class="h-12 w-full rounded bg-white/5"></div>
+          </div>
+        </div>
+        <div class="hidden lg:flex rounded-3xl bg-[#0A0A0A] border border-white/10 p-6 h-96 animate-pulse flex-col justify-between">
+          <div class="h-44 rounded-2xl bg-white/5"></div>
+          <div class="space-y-3">
+            <div class="h-5 w-4/5 rounded bg-white/10"></div>
+            <div class="h-3 w-2/5 rounded bg-white/5"></div>
+            <div class="h-12 w-full rounded bg-white/5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="hidden mt-16">
+      <!-- Results Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/10">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-orange-400 bg-orange-500/10 ring-1 ring-orange-500/20 px-2.5 py-1 rounded-md">
+            Curadoria Concluída
+          </span>
+          <h2 class="text-3xl md:text-4xl text-white font-bricolage font-light tracking-tight mt-3">
+            Recomendações para você
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div id="total-count" class="text-3xl font-bricolage font-light text-transparent bg-clip-text bg-gradient-to-r from-white via-orange-200 to-orange-400">
+              0
+            </div>
+            <div class="text-xs text-neutral-400">filmes selecionados</div>
+          </div>
+          <button
+            id="clear-results-btn"
+            type="button"
+            class="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-xs text-neutral-300 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <!-- Movie Cards Grid -->
+      <div id="movies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/5 py-6 text-center text-xs text-neutral-500">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Frame24 • Interface baseada no Design System Luminous</span>
+      <span>Powered by Agno, Groq &amp; OMDb</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
