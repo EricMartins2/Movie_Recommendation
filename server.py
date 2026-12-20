@@ -15,7 +15,12 @@ from pathlib import Path
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+import api.routers as _routers
 from api.app import app  # sua API, sem mudanças
+from poster_fix import recommendations_with_posters
+
+# O router chama "recommendations" no momento do pedido; trocamos por a versão que corrige os pôsteres.
+_routers.recommendations = recommendations_with_posters
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 MARKER = '<script src="app.js"></script>'
